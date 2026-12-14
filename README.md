@@ -1,116 +1,138 @@
-# 🛡️ SpamShield AI — Next-Gen Secure Email Gateway (SEG)
+ <div align="center">
+
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=24&duration=3000&pause=1000&color=00F7FF&center=true&vCenter=true&width=700&lines=SpamShield+AI;Secure+Email+Gateway;AI-Powered+Spam+%26+Scam+Detection" />
+
+<br/>
+
+**Next-Generation AI-Powered Secure Email Gateway**
+
+Protecting inboxes with Machine Learning, Threat Intelligence, and AWS Serverless Architecture.
+
+<br/>
 
 ![AWS](https://img.shields.io/badge/AWS-Serverless-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.9-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Llama 3.1](https://img.shields.io/badge/AI-Llama_3.1-0466C8?style=for-the-badge&logo=meta&logoColor=white)
+![AI](https://img.shields.io/badge/AI-PhoBERT%20%7C%20FastText-0466C8?style=for-the-badge)
+![Llama 3.1](https://img.shields.io/badge/LLM-Llama_3.1-8A2BE2?style=for-the-badge&logo=meta&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-Active_Development-28A745?style=for-the-badge)
 
-**SpamShield AI** là hệ thống phát hiện thư rác (spam) và lừa đảo (scam) tiếng Việt, được xây dựng trên kiến trúc serverless của AWS. Hệ thống kết hợp mô hình học sâu (PhoBERT) và học máy truyền thống (FastText) với cơ chế Teacher-Student sử dụng Groq Llama 3.1 để tự động cải thiện độ chính xác theo thời gian.
+</div>
 
 ---
 
-## 🏗️ Kiến trúc hệ thống
+## 🛡️ Overview
 
-Dự án được thiết kế theo mô hình **Event-Driven Architecture**, chia làm 4 phân hệ chính:
-
-| Layer | Thành phần | Vai trò |
-|---|---|---|
-| **Frontend** | Chrome Extension (Manifest V3) | Giao diện người dùng, trích xuất email, hiển thị kết quả |
-| **Auth** | Amazon Cognito (User Pool) | Đăng ký, đăng nhập, quên mật khẩu, Google OAuth |
-| **API Gateway** | Amazon API Gateway | Cổng vào duy nhất, route request đến Lambda đúng |
-| **Orchestration** | Lambda (submit/poll/shutdown/intel) | Điều phối luồng job, quản lý trạng thái |
-| **AI Engine** | SageMaker + Groq Llama 3.1 | Suy luận AI (PhoBERT/FastText) + Teacher đánh giá |
+**SpamShield AI** is a Vietnamese-language spam and phishing detection system built on AWS Serverless Architecture. It combines deep learning models (PhoBERT) and traditional machine learning (FastText) with a Teacher-Student mechanism powered by Groq Llama 3.1 to continuously improve classification accuracy over time.
 
 ---
 
-## ✨ Tính năng nổi bật
+## 🏗️ System Architecture
 
-### 1. Phân loại 3 lớp (Ham / Spam / Scam)
-- **Ham:** Email an toàn, giao dịch thật, công việc.
-- **Spam:** Quảng cáo, tiếp thị, khuyến mãi, bản tin.
-- **Scam:** Lừa đảo, giả mạo ngân hàng, yêu cầu OTP/mật khẩu, trúng thưởng giả.
+The project follows an **Event-Driven Architecture**, organized into four main subsystems:
 
-### 2. Cơ chế Teacher-Student (Active Learning)
-- **Student (PhoBERT):** Chạy nhanh, trả kết quả sơ bộ (1–2s).
-- **Teacher (Groq Llama 3.1):** Đánh giá lại email có độ tin cậy thấp.
-- **Nếu khác ý kiến:** Lưu vào Retrain Pool → dùng để fine-tune PhoBERT sau mà không cần gán nhãn thủ công.
-
-### 3. Ma trận phòng thủ 7 lớp
-
-| Lớp | Công nghệ | Mục đích |
+| Layer | Components | Responsibilities |
 |---|---|---|
-| 1. Header Forensics | DMARC/SPF, Received chain | Phát hiện email giả mạo |
-| 2. Domain Impersonation | eTLD+1, WHOIS | Phát hiện tên miền nhái (vcb.com.vn.evil.net) |
-| 3. Polyglot Malware | Magic Bytes (hex header) | Phát hiện file đính kèm độc hại |
-| 4. Threat Intelligence | Abuse.ch URLhaus | Kiểm tra URL trong danh sách đen |
-| 5. Adversarial Text | Leet-speak, zero-width chars | Chuẩn hóa teencode (t4i kh04n → tài khoản) |
-| 6. DNS Security | SPF/DMARC lookup | Kiểm tra bảo mật tên miền gửi |
-| 7. Whitelist/Blacklist | DynamoDB cache | Giảm gọi AI với domain quen thuộc |
+| **Frontend** | Chrome Extension (Manifest V3) | User interface, email extraction, and displaying classification results |
+| **Auth** | Amazon Cognito (User Pool) | User registration, login, password recovery, and Google OAuth |
+| **API Gateway** | Amazon API Gateway | Single entry point, routing requests to the appropriate Lambda functions |
+| **Orchestration** | Lambda (submit/poll/shutdown/intel) | Job orchestration and state management |
+| **AI Engine** | SageMaker + Groq Llama 3.1 | AI inference (PhoBERT/FastText) and Teacher evaluation |
 
-### 4. Tối ưu chi phí (FinOps)
+---
 
-| Cơ chế | Chi tiết |
+## ✨ Key Features
+
+### 1. Three-Class Email Classification (Ham / Spam / Scam)
+
+- **Ham:** Legitimate and safe emails, including real transactions and work-related correspondence.
+- **Spam:** Unsolicited advertisements, marketing campaigns, promotions, and newsletters.
+- **Scam:** Fraudulent emails, bank impersonation, OTP/password requests, and fake prize notifications.
+
+### 2. Teacher-Student Mechanism (Active Learning)
+
+- **Student (PhoBERT):** Performs fast inference and provides preliminary classification results (1–2 seconds).
+- **Teacher (Groq Llama 3.1):** Re-evaluates emails with low confidence scores.
+- **Disagreement Handling:** When the two models disagree, the email is stored in a Retrain Pool for future PhoBERT fine-tuning, reducing the need for manual labeling.
+
+### 3. Seven-Layer Defense Matrix
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| 1. Header Forensics | DMARC/SPF, Received chain | Detect email spoofing |
+| 2. Domain Impersonation | eTLD+1, WHOIS | Detect lookalike domains (vcb.com.vn.evil.net) |
+| 3. Polyglot Malware | Magic Bytes (hex header) | Detect malicious attachments |
+| 4. Threat Intelligence | Abuse.ch URLhaus | Check URLs against known blacklists |
+| 5. Adversarial Text | Leet-speak, zero-width characters | Normalize obfuscated Vietnamese text (t4i kh04n → tài khoản) |
+| 6. DNS Security | SPF/DMARC lookup | Verify the sending domain's email security configuration |
+| 7. Whitelist/Blacklist | DynamoDB cache | Reduce unnecessary AI calls for known domains |
+
+### 4. Cost Optimization (FinOps)
+
+| Mechanism | Description |
 |---|---|
-| **Serverless** | Lambda, API Gateway, DynamoDB → chỉ trả tiền khi có request |
-| **SageMaker Serverless** | Tự động scale về 0 khi không có traffic |
-| **TTL DynamoDB** | Tự xóa dữ liệu cũ sau 1h (job) / 7 ngày (cache) |
-| **Reputation Cache** | Domain quen thuộc được cache → giảm số lần gọi AI đắt tiền |
-| **Lambda Shutdown** | 1 click xóa toàn bộ SageMaker resources → không tốn phí |
+| **Serverless** | Lambda, API Gateway, and DynamoDB incur costs based on usage |
+| **SageMaker Serverless** | Automatically scales down to zero when there is no traffic |
+| **DynamoDB TTL** | Automatically deletes expired data after 1 hour (jobs) / 7 days (cache) |
+| **Reputation Cache** | Caches familiar domains to reduce expensive AI API calls |
+| **Lambda Shutdown** | One-click removal of all SageMaker resources to prevent unnecessary charges |
 
 ---
 
 ## 🔐 Authentication (Amazon Cognito)
 
-Extension dùng **Amazon Cognito User Pool** để quản lý tài khoản, hỗ trợ đăng ký/đăng nhập bằng email + mật khẩu và đăng nhập Google (OAuth qua Hosted UI).
+The extension uses **Amazon Cognito User Pool** for account management, supporting email/password registration and login, as well as Google Sign-In through the Hosted UI (OAuth).
 
-**Cấu hình:**
+**Configuration:**
 
-| Thông tin | Giá trị |
+| Parameter | Value |
 |---|---|
 | User Pool ID | `ap-southeast-1_sRoVGnuUR` |
 | App Client ID | `2f5dtlrjh5qp6ltvf4q7nqru6k` |
 | Domain | `ap-southeast-1srovgnuur.auth.ap-southeast-1.amazoncognito.com` |
 | Region | `ap-southeast-1` |
-| Sign-in options | Username + Email (email được cấu hình làm alias) |
-| Auth flow bắt buộc bật | `ALLOW_USER_PASSWORD_AUTH` (App client → Authentication flows) |
+| Sign-in options | Username + Email (email configured as an alias) |
+| Required Auth Flow | `ALLOW_USER_PASSWORD_AUTH` (App client → Authentication flows) |
 
-**Lưu ý kỹ thuật quan trọng:**
-- Username khi đăng ký được sinh ngẫu nhiên dạng `user_<uuid>`; email chỉ là **user attribute** (alias), không phải username gốc.
-- Đăng nhập email/mật khẩu gọi trực tiếp **Cognito Identity Provider API** (`InitiateAuth` với `AuthFlow=USER_PASSWORD_AUTH`), **không** dùng endpoint `/oauth2/token` của Hosted UI — endpoint đó chỉ hỗ trợ `authorization_code`, `client_credentials`, `refresh_token`, không hỗ trợ `password` grant.
-- Đăng nhập Google dùng Hosted UI (`/oauth2/authorize` với `identity_provider=Google`) qua `chrome.identity.launchWebAuthFlow`.
-- Token (`IdToken`, `AccessToken`, `RefreshToken`) được lưu trong `chrome.storage.local`.
+**Important Technical Notes:**
 
-Chi tiết quá trình debug và fix của module đăng nhập: xem `HANDOFF.md`.
+- Usernames are randomly generated during registration in the format `user_<uuid>`. The email address is stored as a **user attribute (alias)**, not the original username.
+- Email/password authentication directly calls the **Cognito Identity Provider API** (`InitiateAuth` with `AuthFlow=USER_PASSWORD_AUTH`). It does **not** use the Hosted UI `/oauth2/token` endpoint, which supports `authorization_code`, `client_credentials`, and `refresh_token`, but does not support the `password` grant.
+- Google Sign-In uses the Hosted UI (`/oauth2/authorize` with `identity_provider=Google`) through `chrome.identity.launchWebAuthFlow`.
+- Authentication tokens (`IdToken`, `AccessToken`, `RefreshToken`) are stored in `chrome.storage.local`.
+
+For detailed debugging and fixes related to the authentication module, refer to `HANDOFF.md`.
 
 ---
 
 ## 🛠️ Tech Stack
 
 ### Cloud Infrastructure (AWS)
+
 - **Compute:** AWS Lambda (submit/poll/worker/shutdown/intel)
 - **API:** Amazon API Gateway
 - **Auth:** Amazon Cognito (User Pool + Hosted UI)
 - **Queue:** Amazon SQS (`spamshield-queue`)
 - **Database:** Amazon DynamoDB (jobs, reputation, threat-intel, retrain-pool)
-- **Storage:** Amazon S3 (model FastText 230MB)
+- **Storage:** Amazon S3 (FastText model, 230MB)
 - **AI:** Amazon SageMaker (PhoBERT + FastText endpoints)
 
 ### Machine Learning
 
-| Model | Framework | Mục đích |
+| Model | Framework | Purpose |
 |---|---|---|
-| **FastText** | fasttext | Standard mode — nhanh, nhẹ, chạy CPU |
-| **PhoBERT** | PyTorch, Transformers | Pro mode — hiểu ngữ cảnh tiếng Việt |
-| **Groq Llama 3.1** | Groq API | Teacher — đánh giá email phức tạp |
+| **FastText** | fasttext | Standard mode — fast, lightweight, CPU-based inference |
+| **PhoBERT** | PyTorch, Transformers | Pro mode — Vietnamese contextual understanding |
+| **Groq Llama 3.1** | Groq API | Teacher — evaluates complex email cases |
 
 ### Frontend
+
 - **Extension:** Chrome Manifest V3
 - **Language:** JavaScript (`background.js`, `popup.js`, `login.js`)
 - **DOM Extraction:** `chrome.scripting.executeScript()`
 
 ---
 
-## 📊 Hiệu năng
+## 📊 Performance
 
 | Model | Precision | Recall | F1-score | Train / Val / Test |
 |---|---|---|---|---|
@@ -119,92 +141,91 @@ Chi tiết quá trình debug và fix của module đăng nhập: xem `HANDOFF.md
 
 ---
 
-## 🔄 Luồng hoạt động
+## 🔄 Workflow
 
-```
-1. User click "Quét" trên extension
+```text
+1. User clicks "Scan" in the extension
    ↓
-2. background.js trích xuất email từ Gmail DOM
+2. background.js extracts email content from the Gmail DOM
    ↓
-3. Gọi API Gateway → /submit-job → lambda_submit_job.py
+3. Sends an API request to API Gateway → /submit-job → lambda_submit_job.py
    ↓
 4. lambda_submit_job.py:
-   - Tạo job_id (UUID)
-   - Ghi vào DynamoDB (status = pending)
-   - Đẩy vào SQS
-   - Trả job_id về extension
+   - Generates a job_id (UUID)
+   - Writes a new record to DynamoDB (status = pending)
+   - Pushes the job to SQS
+   - Returns the job_id to the extension
    ↓
-5. Extension bắt đầu polling → /poll-job mỗi 3s
+5. Extension starts polling → /poll-job every 3 seconds
    ↓
-6. lambda_worker.py kéo job từ SQS:
-   - Standard: FastText trên SageMaker
-   - Pro: PhoBERT trên SageMaker + Groq Llama 3.1
-   - So sánh Student vs Teacher → lưu retrain nếu khác
-   - Áp dụng rule engine (DMARC, WHOIS, threat intel)
-   - Cập nhật DynamoDB (status = done)
+6. lambda_worker.py retrieves the job from SQS:
+   - Standard: FastText inference on SageMaker
+   - Pro: PhoBERT inference on SageMaker + Groq Llama 3.1
+   - Compares Student vs. Teacher → stores disagreements for retraining
+   - Applies rule engine checks (DMARC, WHOIS, threat intelligence)
+   - Updates DynamoDB (status = done)
    ↓
-7. lambda_poll_job.py thấy status = done → trả result
+7. lambda_poll_job.py detects status = done → returns the result
    ↓
-8. Extension hiển thị kết quả trên popup.html
+8. Extension displays the classification result in popup.html
 ```
 
 ---
 
-## ⚙️ Cài đặt & Triển khai
+## ⚙️ Installation & Deployment
 
-### Yêu cầu
-- AWS Account (IAM role: S3, SageMaker, DynamoDB, Lambda, API Gateway, SQS, Cognito)
+### Prerequisites
+
+- AWS Account (IAM permissions for S3, SageMaker, DynamoDB, Lambda, API Gateway, SQS, and Cognito)
 - Groq API Key
-- Trình duyệt Chromium (Chrome/Edge/Brave)
+- Chromium-based browser (Chrome/Edge/Brave)
 
-### Cấu hình biến môi trường (Lambda Worker)
+### Environment Variables (Lambda Worker)
 
-```
+```bash
 GROQ_API_KEY="your_groq_api_key_here"
 ```
 
-### Deploy Backend
-1. Upload code lên Lambda functions
-2. Tạo SageMaker endpoints (FastText + PhoBERT)
-3. Tạo DynamoDB tables: `spamshield-jobs`, `spamshield-reputation`, `spamshield-threat-intel`, `spamshield-retrain-pool`
-4. Tạo SQS queue: `spamshield-queue`
-5. Tạo Cognito User Pool, bật `ALLOW_USER_PASSWORD_AUTH` cho App Client, cấu hình Google làm Identity Provider (nếu dùng Google login)
-6. Cấu hình API Gateway routes:
+### Backend Deployment
+
+1. Upload the source code to the Lambda functions.
+2. Create SageMaker endpoints (FastText + PhoBERT).
+3. Create DynamoDB tables: `spamshield-jobs`, `spamshield-reputation`, `spamshield-threat-intel`, `spamshield-retrain-pool`.
+4. Create the SQS queue: `spamshield-queue`.
+5. Create a Cognito User Pool, enable `ALLOW_USER_PASSWORD_AUTH` for the App Client, and configure Google as an Identity Provider (if Google Sign-In is required).
+6. Configure API Gateway routes:
    - `POST /submit-job` → lambda_submit
    - `GET /poll-job` → lambda_poll
    - `POST /shutdown` → lambda_shutdown
 
-### Cài Extension
-1. Mở `chrome://extensions/`
-2. Bật "Developer mode"
-3. Click "Load unpacked" → chọn thư mục extension
+### Extension Installation
+
+1. Open `chrome://extensions/`.
+2. Enable **Developer mode**.
+3. Click **Load unpacked** and select the extension directory.
 
 ---
 
-## 📁 Cấu trúc code
+## 📁 Project Structure
 
-| File | Nhiệm vụ |
+| File | Description |
 |---|---|
-| `code_fasttext.txt` | Huấn luyện FastText trên Kaggle → deploy SageMaker |
-| `code_vibert.txt` | Huấn luyện PhoBERT trên Kaggle → deploy SageMaker |
-| `lambda_submit_job.py` | Nhận email → tạo job_id → ghi DB → đẩy SQS |
-| `lambda_poll_job.py` | Kiểm tra trạng thái job trong DynamoDB |
-| `lambda_worker.py` | Kéo SQS → gọi SageMaker + Groq → cập nhật DB |
-| `lambda_shutdown.py` | Xóa SageMaker resources → đóng băng worker |
-| `spam_shield_intel_sync.py` | Sync URL độc hại từ Abuse.ch vào DynamoDB |
+| `code_fasttext.txt` | Train FastText on Kaggle and deploy it to SageMaker |
+| `code_vibert.txt` | Train PhoBERT on Kaggle and deploy it to SageMaker |
+| `lambda_submit_job.py` | Receives emails, generates job_id, writes to the database, and pushes jobs to SQS |
+| `lambda_poll_job.py` | Checks job status in DynamoDB |
+| `lambda_worker.py` | Retrieves jobs from SQS, invokes SageMaker + Groq, and updates the database |
+| `lambda_shutdown.py` | Removes SageMaker resources and shuts down the worker |
+| `spam_shield_intel_sync.py` | Syncs malicious URLs from Abuse.ch into DynamoDB |
 | `background.js` | Extension service worker |
-| `popup.html` / `popup.js` | Extension UI (hiển thị kết quả quét) |
-| `login.html` / `login.js` | Extension UI đăng nhập/đăng ký (Cognito) |
-| `env.js` | Cấu hình `COGNITO_CONFIG` (domain, appClientId, region) |
-
----
-
-## 📝 License
-MIT © SpamShield AI Team
+| `popup.html` / `popup.js` | Extension UI for displaying scan results |
+| `login.html` / `login.js` | Extension UI for Cognito login and registration |
+| `env.js` | `COGNITO_CONFIG` configuration (domain, appClientId, region) |
 
 ---
 
 ## 🙏 Acknowledgments
+
 - [PhoBERT](https://huggingface.co/vinai/phobert-base-v2) by VinAI
 - [FastText](https://fasttext.cc/) by Facebook AI Research
 - [Groq Llama 3.1](https://groq.com/) by Groq
